@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Bagi tagihan makan bareng dengan adil: rata, per porsi, atau per item. Lengkap dengan service, pajak, diskon, dan ringkasan siap kirim ke WhatsApp.">
+<meta name="theme-color" id="themeColor" content="#EEF2F1">
+<script>try{if(localStorage.getItem("patungan-theme")==="dark"){document.documentElement.dataset.theme="dark";document.getElementById("themeColor").content="#0D1311"}}catch(e){}</script>
+<meta property="og:title" content="Kalkulator Patungan">
+<meta property="og:description" content="Split bill rata, per porsi, atau per item. Siap kirim ke grup WhatsApp.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Patungan">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Kalkulator Patungan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+/* Layout: nota di kiri (input), hasil patungan di kanan & menempel; satu kolom di HP */
+:root{
+  --bg:#EEF2F1; --surface:#FFFFFF; --ink:#13201C; --muted:#5C6B66; --line:#D7E0DD;
+  --accent:#0B7A5C; --accent-ink:#FFFFFF; --accent-soft:#DCEFE8; --warn:#A6500C; --warn-soft:#FBEBDD;
+  --font-ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-num:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --r:14px;
+}
+:root[data-theme="dark"]{
+  --bg:#0D1311; --surface:#151D1A; --ink:#E6EEEB; --muted:#93A39D; --line:#26322E;
+  --accent:#3CC79A; --accent-ink:#06140F; --accent-soft:#163029; --warn:#F2A35B; --warn-soft:#33240F; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1060px;margin:0 auto;padding-block:20px 48px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+#title{font:800 clamp(22px,5vw,30px)/1.2 var(--font-ui);color:var(--ink);background:transparent;border:0;border-bottom:2px dashed var(--line);
+  padding:2px 0 6px;width:100%;letter-spacing:-.01em}
+#title:focus{outline:none;border-bottom-color:var(--accent)}
+.grid{display:grid;gap:18px;align-items:start}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.results{position:sticky;top:16px}}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+label{font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:6px;min-width:0}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+input[readonly]{color:var(--muted);border-style:dashed}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields .wide{grid-column:1/-1}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;padding:9px 6px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.list{display:flex;flex-direction:column;gap:8px}
+.person{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:14px}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{border:0;background:var(--bg);width:34px;height:40px;font-size:18px;font-weight:700}
+.step output{min-width:42px;text-align:center;font-family:var(--font-num);font-weight:700;font-size:14px}
+.x{border:0;background:transparent;color:var(--muted);width:34px;height:40px;border-radius:8px;font-size:20px}
+.x:hover{background:var(--bg);color:var(--warn)}
+.ghost{border:1px dashed var(--line);background:transparent;border-radius:10px;padding:10px;font-weight:700;color:var(--accent)}
+.ghost:hover{border-color:var(--accent)}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.item-top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;color:var(--muted)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip.all{border-style:dashed}
+.item-meta{font-size:12.5px;color:var(--muted)}
+.item-meta.bad{color:var(--warn);font-weight:600}
+
+.results .total{display:flex;flex-direction:column;gap:2px}
+.total .big{font:700 clamp(30px,7vw,40px)/1.1 var(--font-num);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.breakdown{display:flex;flex-direction:column;gap:4px;font-size:13.5px;border-top:1px dashed var(--line);padding-top:10px}
+.breakdown div{display:flex;justify-content:space-between;gap:10px;color:var(--muted)}
+.breakdown span:last-child{font-family:var(--font-num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.people-res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.r-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.r-name{font-weight:700;display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.r-amt{font-family:var(--font-num);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin:5px 0 3px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+.r-sub{font-size:12.5px;color:var(--muted)}
+.warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:600}
+.note{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.actions{display:grid;grid-template-columns:1fr;gap:8px}
+.primary{border:0;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:13px;font-weight:800;font-size:15px}
+.sub-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sub-actions button{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px;font-weight:600;font-size:13px;color:var(--muted)}
+.sub-actions button.armed{border-color:var(--warn);color:var(--warn)}
+#copybox{width:100%;min-height:150px;font:13px/1.5 var(--font-num);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+.sample{font-size:12.5px;color:var(--muted);background:var(--accent-soft);border-radius:10px;padding:8px 12px}
+@media (max-width:420px){.fields{grid-template-columns:minmax(0,1fr)}.item-top{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) auto}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.theme-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.theme-btn svg{width:15px;height:15px}
+/* bilah total yang menempel di bawah layar HP */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  box-shadow:0 -6px 20px rgba(0,0,0,.08);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  display:flex;align-items:center;justify-content:space-between;gap:12px;transform:translateY(0);transition:transform .25s ease}
+.dock.away{transform:translateY(110%)}
+.dock small{display:block;font-size:12px;color:var(--muted)}
+.dock strong{font:700 20px/1.1 var(--font-num);font-variant-numeric:tabular-nums}
+.dock button{border:0;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:12px 16px;font-weight:800;white-space:nowrap}
+.wrap{padding-bottom:110px}
+@media (min-width:900px){.dock{display:none}.wrap{padding-bottom:48px}}
+@media (prefers-reduced-motion:reduce){.dock{transition:none}}
+.big.pop{animation:pop .3s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.big.pop{animation:none}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top"><span class="eyebrow">Kalkulator Patungan</span><button class="theme-btn" id="themeBtn" type="button"></button></div>
+    <input id="title" aria-label="Nama acara" placeholder="Nama acara, misal: Makan malam kantor">
+    <p class="sample" id="sampleNote">Ini data contoh. Ganti dengan isi nota kamu, atau tekan <b>Mulai baru</b>.</p>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <section class="panel" aria-labelledby="h-cara">
+        <h2 id="h-cara">Cara bagi</h2>
+        <div class="seg" role="tablist" id="modes">
+          <button role="tab" data-mode="rata" id="m-rata">Rata</button>
+          <button role="tab" data-mode="porsi" id="m-porsi">Porsi</button>
+          <button role="tab" data-mode="item" id="m-item">Per item</button>
+        </div>
+        <p class="hint" id="modeHint"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-orang">
+        <div class="row-head"><h2 id="h-orang">Yang ikut</h2><span class="hint" id="peopleCount"></span></div>
+        <div class="list" id="people"></div>
+        <button class="ghost" id="addPerson">+ Tambah orang</button>
+      </section>
+
+      <section class="panel" aria-labelledby="h-item" id="itemsPanel">
+        <div class="row-head"><h2 id="h-item">Isi nota</h2><span class="hint">Tap nama untuk pilih siapa yang makan</span></div>
+        <div class="list" id="items"></div>
+        <button class="ghost" id="addItem">+ Tambah item</button>
+      </section>
+
+      <section class="panel" aria-labelledby="h-biaya">
+        <h2 id="h-biaya">Tagihan</h2>
+        <div class="fields">
+          <label class="wide" id="subLabel">Subtotal (sebelum pajak)
+            <input id="subtotal" class="num" inputmode="numeric" placeholder="Rp 0">
+          </label>
+          <label>Service charge (%)
+            <input id="service" class="num" type="number" inputmode="decimal" min="0" step="0.5">
+          </label>
+          <label>Pajak / PB1 (%)
+            <input id="tax" class="num" type="number" inputmode="decimal" min="0" step="0.5">
+          </label>
+          <label>Diskon / promo (Rp)
+            <input id="discount" class="num" inputmode="numeric" placeholder="Rp 0">
+          </label>
+          <label>Ongkir / biaya lain (Rp)
+            <input id="fee" class="num" inputmode="numeric" placeholder="Rp 0">
+          </label>
+          <label>Dibayar dulu oleh
+            <select id="payer"></select>
+          </label>
+          <label>Pembulatan ke atas
+            <select id="rounding">
+              <option value="1">Tanpa pembulatan</option>
+              <option value="100">Rp 100</option>
+              <option value="500">Rp 500</option>
+              <option value="1000">Rp 1.000</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint">Pajak dihitung dari subtotal + service, seperti di nota restoran. Diskon dan biaya lain dibagi sesuai besar bagian masing-masing.</p>
+      </section>
+    </div>
+
+    <aside class="col results">
+      <section class="panel" aria-labelledby="h-hasil">
+        <h2 id="h-hasil">Hasil patungan</h2>
+        <div class="total"><span class="hint">Total tagihan</span><span class="big" id="grand">Rp 0</span></div>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="warn" id="warn" hidden></div>
+        <ul class="people-res" id="results"></ul>
+        <p class="note" id="roundNote" hidden></p>
+        <div class="actions">
+          <button class="primary" id="copy">Salin ringkasan untuk WhatsApp</button>
+          <textarea id="copybox" hidden readonly aria-label="Ringkasan untuk disalin"></textarea>
+          <div class="sub-actions">
+            <button id="reset">Mulai baru</button>
+            <button id="sample">Pakai data contoh</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div class="dock" id="dock" aria-live="polite">
+  <div><small id="dockSub">Total tagihan</small><strong id="dockTotal">Rp 0</strong></div>
+  <button id="dockBtn">Lihat hasil</button>
+</div>
+
+<script>
+(function(){
+const KEY='patungan-v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const $=id=>document.getElementById(id);
+const parseRp=s=>Number(String(s??'').replace(/[^\d]/g,''))||0;
+const num=s=>{const n=parseFloat(String(s).replace(',','.'));return isFinite(n)&&n>0?n:0};
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const rpIn=n=>n?Math.round(n).toLocaleString('id-ID'):'';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtW=w=>(Math.round(w*10)/10).toLocaleString('id-ID');
+
+function sample(){
+  const a=uid(),b=uid(),c=uid(),d=uid();
+  return {sample:true,title:'Makan malam di Sate Senayan',mode:'item',subtotal:252000,service:5,tax:10,discount:0,fee:0,rounding:1000,payer:b,
+    people:[{id:a,name:'Andi',w:1},{id:b,name:'Budi',w:1.5},{id:c,name:'Citra',w:1},{id:d,name:'Dewi',w:1}],
+    items:[
+      {id:uid(),name:'Sate kambing 20 tusuk',price:90000,who:[a,b]},
+      {id:uid(),name:'Sate ayam 10 tusuk',price:45000,who:[c]},
+      {id:uid(),name:'Nasi putih ×4',price:28000,who:[a,b,c,d]},
+      {id:uid(),name:'Es teh manis ×3',price:24000,who:[a,c,d]},
+      {id:uid(),name:'Sop buntut',price:65000,who:[d]}
+    ]};
+}
+function blank(){
+  const a=uid(),b=uid();
+  return {sample:false,title:'',mode:'rata',subtotal:0,service:0,tax:0,discount:0,fee:0,rounding:1000,payer:a,
+    people:[{id:a,name:'Orang 1',w:1},{id:b,name:'Orang 2',w:1}],items:[{id:uid(),name:'',price:0,who:[a,b]}]};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.people)||!S.people.length)S=sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const touched=()=>{if(S.sample){S.sample=false;$('sampleNote').hidden=true}};
+
+const HINTS={
+  rata:'Semua orang bayar sama besar.',
+  porsi:'Atur porsi tiap orang dengan tombol − dan +. Porsi 2 bayar dua kali porsi 1, porsi 0 tidak ikut bayar.',
+  item:'Masukkan item dari nota, lalu pilih siapa saja yang ikut makan. Harga item dibagi rata di antara yang dipilih.'
+};
+
+/* ---------- hitung ---------- */
+function compute(){
+  const P=S.people, base={}, detail={};
+  P.forEach(p=>{base[p.id]=0;detail[p.id]=''});
+  let subtotal=0, unassigned=0;
+  if(S.mode==='item'){
+    const cnt={};P.forEach(p=>cnt[p.id]=0);
+    S.items.forEach(it=>{
+      subtotal+=it.price;
+      const who=it.who.filter(id=>id in base);
+      if(!who.length){unassigned+=it.price;return}
+      who.forEach(id=>{base[id]+=it.price/who.length;cnt[id]++});
+    });
+    P.forEach(p=>detail[p.id]=cnt[p.id]+' item');
+  }else{
+    subtotal=S.subtotal;
+    const w=P.map(p=>S.mode==='rata'?1:p.w), sw=w.reduce((a,b)=>a+b,0);
+    P.forEach((p,i)=>{base[p.id]=sw?subtotal*w[i]/sw:0;detail[p.id]=S.mode==='porsi'?'porsi '+fmtW(p.w):''});
+  }
+  const service=subtotal*S.service/100;
+  const tax=(subtotal+service)*S.tax/100;
+  const grand=Math.max(0,subtotal+service+tax-S.discount+S.fee);
+  const factor=subtotal?grand/subtotal:0;
+  const unit=Number(S.rounding)||1;
+  const rows=P.map(p=>{
+    const exact=base[p.id]*factor;
+    const amt=unit>1?Math.ceil(exact/unit-1e-9)*unit:Math.round(exact);
+    return {p,exact,amt,detail:detail[p.id]};
+  });
+  const collected=rows.reduce((a,r)=>a+r.amt,0);
+  const owed=grand-unassigned*factor;
+  return {subtotal,service,tax,grand,rows,unassigned:unassigned*factor,collected,surplus:collected-Math.round(owed)};
+}
+
+/* ---------- render ---------- */
+function renderSettings(){
+  $('title').value=S.title;
+  $('service').value=S.service||'';
+  $('tax').value=S.tax||'';
+  $('discount').value=rpIn(S.discount);
+  $('fee').value=rpIn(S.fee);
+  $('rounding').value=String(S.rounding);
+  $('sampleNote').hidden=!S.sample;
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===S.mode));
+  $('modeHint').textContent=HINTS[S.mode];
+  $('itemsPanel').hidden=S.mode!=='item';
+  renderSubtotal();
+}
+function renderSubtotal(){
+  const el=$('subtotal');
+  if(S.mode==='item'){
+    el.readOnly=true;el.value=rpIn(S.items.reduce((a,i)=>a+i.price,0))||'0';
+    $('subLabel').firstChild.textContent='Subtotal (otomatis dari isi nota)';
+  }else{
+    el.readOnly=false;if(document.activeElement!==el)el.value=rpIn(S.subtotal);
+    $('subLabel').firstChild.textContent='Subtotal (sebelum pajak)';
+  }
+}
+function renderPeople(){
+  $('peopleCount').textContent=S.people.length+' orang';
+  $('people').innerHTML=S.people.map(p=>`
+    <div class="person" data-id="${p.id}">
+      <span class="avatar" aria-hidden="true">${esc((p.name.trim()[0]||'?').toUpperCase())}</span>
+      <input class="pname" id="pn-${p.id}" value="${esc(p.name)}" placeholder="Nama" aria-label="Nama">
+      ${S.mode==='porsi'?`<div class="step"><button data-act="dec" aria-label="Kurangi porsi">−</button><output>${fmtW(p.w)}</output><button data-act="inc" aria-label="Tambah porsi">+</button></div>`:'<span></span>'}
+      <button class="x" data-act="del" aria-label="Hapus ${esc(p.name)}" ${S.people.length<2?'disabled':''}>×</button>
+    </div>`).join('');
+}
+function itemMeta(it){
+  const who=it.who.filter(id=>S.people.some(p=>p.id===id));
+  if(!it.price)return {t:'Isi harganya',bad:false};
+  if(!who.length)return {t:'Belum ada yang dipilih',bad:true};
+  return {t:who.length===1?'Ditanggung 1 orang':rp(it.price/who.length)+' per orang ('+who.length+' orang)',bad:false};
+}
+function renderItems(){
+  if(S.mode!=='item')return;
+  $('items').innerHTML=S.items.map(it=>{
+    const m=itemMeta(it), allOn=S.people.every(p=>it.who.includes(p.id));
+    return `<div class="item" data-id="${it.id}">
+      <div class="item-top">
+        <input class="iname" id="in-${it.id}" value="${esc(it.name)}" placeholder="Nama item" aria-label="Nama item">
+        <input class="iprice num" id="ip-${it.id}" value="${rpIn(it.price)}" inputmode="numeric" placeholder="Harga" aria-label="Harga">
+        <button class="x" data-act="del" aria-label="Hapus item">×</button>
+      </div>
+      <div class="chips">${S.people.map(p=>{const on=it.who.includes(p.id);return `<button class="chip${on?' on':''}" data-pid="${p.id}" aria-pressed="${on}">${esc(p.name||'?')}</button>`}).join('')}
+        <button class="chip all" data-act="all">${allOn?'Kosongkan':'Semua'}</button></div>
+      <div class="item-meta${m.bad?' bad':''}">${m.t}</div>
+    </div>`}).join('');
+}
+function renderPayer(){
+  if(!S.people.some(p=>p.id===S.payer))S.payer=S.people[0].id;
+  $('payer').innerHTML=S.people.map(p=>`<option value="${p.id}">${esc(p.name||'Tanpa nama')}</option>`).join('');
+  $('payer').value=S.payer;
+}
+function renderResults(){
+  const r=compute();
+  const g=$('grand'),gt=rp(r.grand);
+  if(g.textContent!==gt){g.textContent=gt;g.classList.remove('pop');void g.offsetWidth;g.classList.add('pop')}
+  $('dockTotal').textContent=gt;
+  $('dockSub').textContent=S.people.length+' orang · total tagihan';
+  const lines=[['Subtotal',r.subtotal]];
+  if(r.service)lines.push(['Service '+fmtW(S.service)+'%',r.service]);
+  if(r.tax)lines.push(['Pajak '+fmtW(S.tax)+'%',r.tax]);
+  if(S.discount)lines.push(['Diskon',-S.discount]);
+  if(S.fee)lines.push(['Biaya lain',S.fee]);
+  $('breakdown').innerHTML=lines.map(([k,v])=>`<div><span>${k}</span><span>${v<0?'− '+rp(-v):rp(v)}</span></div>`).join('');
+  const warn=$('warn');
+  if(r.unassigned>0){warn.hidden=false;warn.textContent=rp(r.unassigned)+' dari item yang belum dipilih siapa pun belum masuk ke hitungan.'}
+  else if(S.mode==='porsi'&&!S.people.some(p=>p.w>0)){warn.hidden=false;warn.textContent='Semua porsi masih 0. Tambah porsi minimal satu orang.'}
+  else warn.hidden=true;
+  const max=Math.max(1,...r.rows.map(x=>x.amt));
+  $('results').innerHTML=r.rows.map(x=>{
+    const pct=r.collected?Math.round(x.amt/r.collected*100):0;
+    const sub=[pct+'%',x.detail].filter(Boolean).join(' · ');
+    return `<li><div class="r-top"><span class="r-name">${esc(x.p.name||'Tanpa nama')}${x.p.id===S.payer?'<span class="tag">bayar dulu</span>':''}</span><span class="r-amt">${rp(x.amt)}</span></div>
+      <div class="bar"><i style="width:${x.amt/max*100}%"></i></div><div class="r-sub">${sub}</div></li>`}).join('');
+  const rn=$('roundNote');
+  if(Number(S.rounding)>1&&r.surplus>0){rn.hidden=false;rn.textContent='Karena pembulatan, terkumpul '+rp(r.collected)+', lebih '+rp(r.surplus)+' dari tagihan. Lebihnya untuk yang bayar dulu.'}
+  else rn.hidden=true;
+  save();
+}
+function renderAll(){renderSettings();renderPeople();renderItems();renderPayer();renderResults()}
+
+/* ---------- events ---------- */
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.mode;touched();renderAll()});
+$('title').addEventListener('input',e=>{S.title=e.target.value;touched();save()});
+['service','tax'].forEach(id=>$(id).addEventListener('input',e=>{S[id]=num(e.target.value);touched();renderResults()}));
+['subtotal','discount','fee'].forEach(id=>{
+  const el=$(id);
+  el.addEventListener('input',()=>{if(el.readOnly)return;S[id]=parseRp(el.value);touched();renderResults()});
+  el.addEventListener('blur',()=>{if(!el.readOnly)el.value=rpIn(S[id])});
+});
+$('rounding').addEventListener('change',e=>{S.rounding=Number(e.target.value);renderResults()});
+$('payer').addEventListener('change',e=>{S.payer=e.target.value;renderResults()});
+
+$('people').addEventListener('input',e=>{
+  if(!e.target.classList.contains('pname'))return;
+  const row=e.target.closest('.person'),p=S.people.find(x=>x.id===row.dataset.id);
+  p.name=e.target.value;touched();
+  row.querySelector('.avatar').textContent=(p.name.trim()[0]||'?').toUpperCase();
+  renderItems();renderPayer();renderResults();
+});
+$('people').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const row=b.closest('.person'),p=S.people.find(x=>x.id===row.dataset.id);touched();
+  if(b.dataset.act==='inc'||b.dataset.act==='dec'){
+    p.w=Math.max(0,Math.round((p.w+(b.dataset.act==='inc'?.5:-.5))*10)/10);
+    row.querySelector('output').textContent=fmtW(p.w);renderResults();
+  }else if(b.dataset.act==='del'&&S.people.length>1){
+    S.people=S.people.filter(x=>x!==p);S.items.forEach(it=>it.who=it.who.filter(id=>id!==p.id));
+    renderPeople();renderItems();renderPayer();renderResults();
+  }
+});
+$('addPerson').addEventListener('click',()=>{
+  const p={id:uid(),name:'Orang '+(S.people.length+1),w:1};S.people.push(p);
+  S.items.forEach(it=>{if(it.who.length&&it.who.length===S.people.length-1)it.who.push(p.id)});
+  touched();renderPeople();renderItems();renderPayer();renderResults();
+  const inp=$('pn-'+p.id);inp.focus();inp.select();
+});
+
+$('items').addEventListener('input',e=>{
+  const card=e.target.closest('.item');if(!card)return;
+  const it=S.items.find(x=>x.id===card.dataset.id);touched();
+  if(e.target.classList.contains('iname'))it.name=e.target.value;
+  if(e.target.classList.contains('iprice'))it.price=parseRp(e.target.value);
+  const m=itemMeta(it),meta=card.querySelector('.item-meta');meta.textContent=m.t;meta.classList.toggle('bad',m.bad);
+  renderSubtotal();renderResults();
+});
+$('items').addEventListener('focusout',e=>{
+  if(!e.target.classList.contains('iprice'))return;
+  const it=S.items.find(x=>x.id===e.target.closest('.item').dataset.id);if(it)e.target.value=rpIn(it.price);
+});
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const card=b.closest('.item'),it=S.items.find(x=>x.id===card.dataset.id);touched();
+  if(b.dataset.act==='del'){S.items=S.items.filter(x=>x!==it);renderItems();renderSubtotal();renderResults();return}
+  if(b.dataset.act==='all'){
+    const allOn=S.people.every(p=>it.who.includes(p.id));it.who=allOn?[]:S.people.map(p=>p.id);
+  }else if(b.dataset.pid){
+    const id=b.dataset.pid;it.who=it.who.includes(id)?it.who.filter(x=>x!==id):[...it.who,id];
+  }
+  renderItems();renderResults();
+});
+$('addItem').addEventListener('click',()=>{
+  const it={id:uid(),name:'',price:0,who:S.people.map(p=>p.id)};S.items.push(it);touched();
+  renderItems();renderSubtotal();renderResults();$('in-'+it.id).focus();
+});
+
+function summary(){
+  const r=compute(),payer=S.people.find(p=>p.id===S.payer);
+  const out=[(S.title||'Patungan')+' — total '+rp(r.grand),''];
+  r.rows.forEach(x=>out.push((x.p.name||'Tanpa nama')+': '+rp(x.amt)+(x.p.id===S.payer?' (sudah bayar)':'')));
+  if(payer){out.push('');out.push('Transfer ke '+(payer.name||'yang bayar')+' ya, makasih!')}
+  return out.join('\n');
+}
+$('copy').addEventListener('click',async()=>{
+  const text=summary(),btn=$('copy'),box=$('copybox');
+  try{await navigator.clipboard.writeText(text);box.hidden=true;btn.textContent='Tersalin! Tinggal tempel di WhatsApp'}
+  catch(e){box.hidden=false;box.value=text;box.focus();box.select();btn.textContent='Teks sudah dipilih, salin manual'}
+  setTimeout(()=>btn.textContent='Salin ringkasan untuk WhatsApp',2500);
+});
+let armT;
+$('reset').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Yakin? Tap lagi';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Mulai baru'},3000);return}
+  clearTimeout(armT);b.classList.remove('armed');b.textContent='Mulai baru';S=blank();renderAll();$('title').focus();
+});
+$('sample').addEventListener('click',()=>{S=sample();renderAll()});
+
+
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+function paintTheme(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  $('themeBtn').innerHTML=dark?SUN+'Mode terang':MOON+'Mode gelap';
+  $('themeColor').content=dark?'#0D1311':'#EEF2F1';
+}
+$('themeBtn').addEventListener('click',()=>{
+  const dark=document.documentElement.dataset.theme!=='dark';
+  if(dark)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;
+  try{localStorage.setItem('patungan-theme',dark?'dark':'light')}catch(e){}
+  paintTheme();
+});
+paintTheme();
+renderAll();
+$('dockBtn').addEventListener('click',()=>{
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('h-hasil').closest('.panel').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+});
+if('IntersectionObserver' in window){
+  new IntersectionObserver(es=>es.forEach(e=>$('dock').classList.toggle('away',e.isIntersecting)),{threshold:.15})
+    .observe($('results'));
+}
+})();
+</script>
+</body>
+</html>
