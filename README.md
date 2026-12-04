@@ -1,6 +1,8 @@
 # Dipatung — Kalkulator Patungan
 
-Website untuk membagi tagihan makan bareng: rata, per porsi, atau per item. Service charge, pajak, diskon, ongkir, dan pembulatan ikut dihitung. Hasilnya bisa disalin sebagai ringkasan untuk grup WhatsApp.
+Website untuk membagi tagihan makan bareng: rata, per porsi, atau per item. Service charge, pajak, diskon, ongkir, dan pembulatan ikut dihitung. Hasilnya bisa dikirim ke WhatsApp, lengkap dengan siapa transfer ke siapa.
+
+Fitur: scan struk, bagi item tidak rata, tip, beberapa orang bayar duluan (transfer dihitung sesedikit mungkin), rekening penerima, centang lunas, tagih per orang lewat chat pribadi, link rincian yang bisa dibuka teman, dan riwayat 5 perhitungan terakhir.
 
 ## Isi folder
 - `index.html`: seluruh halaman (tampilan dan logika)
