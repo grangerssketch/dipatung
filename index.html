@@ -110,7 +110,7 @@ button{font:inherit;cursor:pointer;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.theme-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.theme-btn{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--muted)}
 .theme-btn svg{width:15px;height:15px}
 
 /* lembar pilihan aplikasi */
@@ -135,6 +135,41 @@ button{font:inherit;cursor:pointer;color:var(--ink)}
 .wb-ic{background:#0E6E52;color:#fff;font-family:var(--font-ui)}
 .sh-ic{background:var(--accent-soft);color:var(--accent)}
 .last{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:99px;white-space:nowrap}
+
+/* scan struk */
+.scan-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:var(--r);
+  background:var(--accent);color:var(--accent-ink)}
+.scan-txt{min-width:0;flex:1 1 200px}
+.scan-card h2{margin:0;font-size:17px;font-weight:800;letter-spacing:0;text-transform:none;color:inherit}
+.scan-card p{margin:2px 0 0;font-size:13.5px;opacity:.85}
+.scan-btns{display:flex;gap:8px;flex:1 1 240px}
+.scan-b{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;cursor:pointer;border-radius:12px;padding:11px 10px;font-weight:700;font-size:14px;
+  border:1.5px solid color-mix(in srgb,var(--accent-ink) 55%,transparent);color:inherit;white-space:nowrap}
+.scan-b.main{background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink)}
+.scan-b svg{width:18px;height:18px;flex:none}
+.scan-b:focus-within{outline:2px solid var(--accent-ink);outline-offset:2px}
+.sheet.tall{max-height:90vh;overflow-y:auto;overscroll-behavior:contain}
+.rev-head{display:flex;gap:12px;align-items:center}
+.rev-head img{width:56px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;background:var(--bg)}
+.rev-head h3{margin:0}
+.rev-head .hint{margin:2px 0 0}
+.progress{height:6px;border-radius:99px;background:var(--bg);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s ease}
+#revBody{display:flex;flex-direction:column;gap:10px}
+#revBody>.hint{margin:0}
+.rev-list{display:flex;flex-direction:column;gap:6px}
+.rev-row{display:grid;grid-template-columns:24px minmax(0,1fr) 104px;gap:8px;align-items:center}
+.rev-row input[type=checkbox],.rev-check input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+.rev-row.off input:not([type=checkbox]){opacity:.45;text-decoration:line-through}
+.rev-row input{padding:9px 10px}
+.rev-check{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:14px}
+.rev-match{border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600}
+.rev-match.ok{background:var(--accent-soft);color:var(--accent)}
+.rev-match.bad{background:var(--warn-soft);color:var(--warn)}
+.rev-actions{display:grid;gap:8px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:var(--surface);padding-block:8px 4px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);
+  background:var(--ink);color:var(--surface);padding:11px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+@media (min-width:900px){.toast{bottom:24px}}
 /* bilah total yang menempel di bawah layar HP */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
   box-shadow:0 -6px 20px rgba(0,0,0,.08);
@@ -163,6 +198,13 @@ button{font:inherit;cursor:pointer;color:var(--ink)}
 
   <div class="grid">
     <div class="col">
+      <section class="scan-card" aria-labelledby="h-scan">
+        <div class="scan-txt"><h2 id="h-scan">Scan struk</h2><p>Foto struknya, item dan harga terisi otomatis.</p></div>
+        <div class="scan-btns">
+          <label class="scan-b main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Foto struk</span><input type="file" id="scanCam" accept="image/*" capture="environment" hidden></label>
+          <label class="scan-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Dari galeri</span><input type="file" id="scanGal" accept="image/*" hidden></label>
+        </div>
+      </section>
       <section class="panel" aria-labelledby="h-cara">
         <h2 id="h-cara">Cara bagi</h2>
         <div class="seg" role="tablist" id="modes">
@@ -260,11 +302,35 @@ button{font:inherit;cursor:pointer;color:var(--ink)}
   <button class="secondary" id="sheetClose" type="button">Batal</button>
 </div>
 
+<div class="sheet-bg" id="revBg" hidden></div>
+<div class="sheet tall" id="rev" role="dialog" aria-modal="true" aria-labelledby="revTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="rev-head">
+    <img id="revImg" alt="Foto struk">
+    <div><h3 id="revTitle">Membaca struk</h3><p class="hint" id="revStatus">Menyiapkan…</p></div>
+  </div>
+  <div class="progress" id="revProg"><i id="revBar"></i></div>
+  <div id="revBody" hidden>
+    <p class="hint">Cek hasilnya. Hapus centang untuk baris yang salah, atau perbaiki nama dan harganya.</p>
+    <div class="rev-list" id="revList"></div>
+    <button class="ghost" id="revAdd" type="button">+ Tambah baris</button>
+    <label class="rev-check" id="revFeesRow"><input type="checkbox" id="revFees" checked><span id="revFeesTxt"></span></label>
+    <div class="rev-match" id="revMatch" hidden></div>
+    <label class="rev-check"><input type="checkbox" id="revReplace"><span>Ganti isi nota yang sekarang</span></label>
+  </div>
+  <div class="rev-actions">
+    <button class="primary" id="revOk" type="button" hidden>Masukkan ke nota</button>
+    <button class="secondary" id="revCancel" type="button">Batal</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
 <div class="dock" id="dock" aria-live="polite">
   <div><small id="dockSub">Total tagihan</small><strong id="dockTotal">Rp 0</strong></div>
   <button id="dockBtn">Lihat hasil</button>
 </div>
 
+<script src="struk.js"></script>
 <script>
 (function(){
 const KEY='patungan-v1';
@@ -564,6 +630,134 @@ $('optShare').addEventListener('click',async()=>{
   try{await navigator.share({title:S.title||'Patungan',text:summary()})}catch(e){}
   closeSheet();
 });
+
+/* ---------- scan struk ---------- */
+const TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let tessP=null,worker=null,logFn=()=>{};
+function loadTess(){
+  if(window.Tesseract)return Promise.resolve();
+  if(!tessP)tessP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=TESS;sc.onload=ok;sc.onerror=()=>{tessP=null;no(new Error('load'))};document.head.appendChild(sc)});
+  return tessP;
+}
+async function getWorker(){
+  if(worker)return worker;
+  const w=await Tesseract.createWorker('ind',1,{logger:m=>logFn(m)});
+  await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  return worker=w;
+}
+async function prepImage(file){
+  let src;
+  try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(file)})}
+  const w0=src.width,h0=src.height,scale=w0>1800?1800/w0:(w0<1000?1000/w0:1);
+  const c=document.createElement('canvas');c.width=Math.round(w0*scale);c.height=Math.round(h0*scale);
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,c.width,c.height);
+  const d=g.getImageData(0,0,c.width,c.height),px=d.data;
+  for(let i=0;i<px.length;i+=4){
+    let v=.299*px[i]+.587*px[i+1]+.114*px[i+2];
+    v=(v-128)*1.5+140;v=v<0?0:v>255?255:v;px[i]=px[i+1]=px[i+2]=v;
+  }
+  g.putImageData(d,0,0);return c;
+}
+let R=null;
+function setStatus(t,p){$('revStatus').textContent=t;if(p!=null)$('revBar').style.width=Math.round(p*100)+'%'}
+function openRev(file){
+  R={rows:[],fees:null,busy:true};
+  const url=URL.createObjectURL(file);$('revImg').src=url;
+  $('revTitle').textContent='Membaca struk';$('revBody').hidden=true;$('revOk').hidden=true;$('revProg').hidden=false;
+  $('revReplace').checked=S.sample||!S.items.some(i=>i.price);
+  $('revBg').hidden=false;$('rev').hidden=false;$('revCancel').focus();
+}
+function closeRev(){$('revBg').hidden=true;$('rev').hidden=true;if(R)R.busy=false}
+async function scan(file){
+  if(!file)return;
+  openRev(file);
+  const me=R;
+  try{
+    setStatus('Menyiapkan pembaca struk…',.05);
+    logFn=m=>{
+      if(me!==R)return;
+      if(m.status==='recognizing text')setStatus('Membaca tulisan… '+Math.round(m.progress*100)+'%',.35+m.progress*.65);
+      else if(/load|init/.test(m.status))setStatus(worker?'Menyiapkan…':'Menyiapkan pembaca struk (hanya pertama kali)…',.05+(m.progress||0)*.25);
+    };
+    const [img]=await Promise.all([prepImage(file),loadTess()]);
+    const w=await getWorker();
+    if(me!==R||!me.busy)return;
+    setStatus('Membaca tulisan…',.35);
+    const {data}=await w.recognize(img);
+    if(me!==R||!me.busy)return;
+    showResult(Struk.parse(data.text));
+  }catch(err){
+    if(me!==R)return;
+    $('revProg').hidden=true;$('revTitle').textContent='Struk belum terbaca';
+    setStatus(err&&err.message==='load'?'Pembaca struk tidak bisa dimuat. Cek koneksi internet, lalu coba lagi.':'Foto tidak bisa dibaca. Coba foto ulang dengan cahaya yang lebih terang.');
+  }
+}
+function showResult(res){
+  R.busy=false;R.fees=res.fees;R.servicePct=res.servicePct;R.taxPct=res.taxPct;
+  R.rows=res.items.map(i=>({name:i.name,price:i.price,on:true}));
+  $('revProg').hidden=true;
+  $('revTitle').textContent=R.rows.length?R.rows.length+' item terbaca':'Item belum terbaca';
+  setStatus(R.rows.length?'Hasil baca bisa salah, terutama nama item.':'Coba foto lebih dekat, lurus, dan terang. Atau isi barisnya sendiri di bawah.');
+  if(!R.rows.length)R.rows.push({name:'',price:0,on:true});
+  const f=[];
+  if(R.servicePct)f.push('service '+fmtW(R.servicePct)+'%');
+  if(R.taxPct)f.push('pajak '+fmtW(R.taxPct)+'%');
+  if(res.fees.discount)f.push('diskon '+rp(res.fees.discount));
+  $('revFeesRow').hidden=!f.length;$('revFees').checked=true;
+  $('revFeesTxt').textContent='Pakai juga '+f.join(', ')+' dari struk';
+  $('revBody').hidden=false;$('revOk').hidden=false;
+  renderRev();
+}
+function renderRev(){
+  $('revList').innerHTML=R.rows.map((r,i)=>`<div class="rev-row${r.on?'':' off'}" data-i="${i}">
+    <input type="checkbox" ${r.on?'checked':''} aria-label="Pakai baris ini">
+    <input class="rn" id="rn-${i}" value="${esc(r.name)}" placeholder="Nama item" aria-label="Nama item">
+    <input class="rp num" id="rp-${i}" value="${rpIn(r.price)}" inputmode="numeric" placeholder="Harga" aria-label="Harga"></div>`).join('');
+  revMatch();
+}
+function revMatch(){
+  const el=$('revMatch'),f=R.fees||{},sum=R.rows.filter(r=>r.on).reduce((a,r)=>a+r.price,0);
+  let ref=0,label='';
+  if(f.subtotal){ref=f.subtotal;label='subtotal'}
+  else if(f.total&&!f.service&&!f.tax&&!f.discount){ref=f.total;label='total'}
+  if(!ref){el.hidden=true;return}
+  el.hidden=false;
+  const diff=ref-sum;
+  if(Math.abs(diff)<=Math.max(100,ref*.005)){el.className='rev-match ok';el.textContent='Cocok dengan '+label+' di struk ('+rp(ref)+').'}
+  else{el.className='rev-match bad';el.textContent='Jumlah item '+rp(sum)+', '+label+' di struk '+rp(ref)+'. Selisih '+rp(Math.abs(diff))+', cek baris yang '+(diff>0?'terlewat':'salah baca')+'.'}
+}
+$('revList').addEventListener('input',e=>{
+  const row=e.target.closest('.rev-row');if(!row)return;const r=R.rows[row.dataset.i];
+  if(e.target.type==='checkbox'){r.on=e.target.checked;row.classList.toggle('off',!r.on)}
+  else if(e.target.classList.contains('rn'))r.name=e.target.value;
+  else r.price=parseRp(e.target.value);
+  revMatch();
+});
+$('revList').addEventListener('focusout',e=>{
+  if(!e.target.classList.contains('rp'))return;const r=R.rows[e.target.closest('.rev-row').dataset.i];e.target.value=rpIn(r.price);
+});
+$('revAdd').addEventListener('click',()=>{R.rows.push({name:'',price:0,on:true});renderRev();$('rn-'+(R.rows.length-1)).focus()});
+let toastT;
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
+$('revOk').addEventListener('click',()=>{
+  const rows=R.rows.filter(r=>r.on&&r.price>0&&r.name.trim());
+  if(!rows.length){setStatus('Belum ada baris yang dipilih atau harganya masih kosong.');return}
+  const replace=$('revReplace').checked;
+  if(S.sample){const b=blank();S.people=b.people;S.payer=b.payer;S.title='';S.subtotal=0;S.service=0;S.tax=0;S.discount=0;S.fee=0}
+  const all=S.people.map(p=>p.id);
+  const items=rows.map(r=>({id:uid(),name:r.name.trim(),price:r.price,who:[...all]}));
+  S.items=replace?items:S.items.filter(i=>i.price||i.name.trim()).concat(items);
+  if($('revFees').checked&&!$('revFeesRow').hidden){S.service=R.servicePct;S.tax=R.taxPct;S.discount=R.fees.discount||0}
+  S.mode='item';S.sample=false;
+  closeRev();renderAll();
+  $('itemsPanel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  toast(items.length+' item masuk. Tap nama untuk pilih siapa yang makan.');
+});
+$('revCancel').addEventListener('click',closeRev);
+$('revBg').addEventListener('click',closeRev);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rev').hidden)closeRev()});
+['scanCam','scanGal'].forEach(id=>$(id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';scan(f)}));
 renderAll();
 $('dockBtn').addEventListener('click',()=>{
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
